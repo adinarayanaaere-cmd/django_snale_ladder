@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6fa">
+    <title>Update task | daymark</title>
+    <link rel="stylesheet" href="{% static 'tasks/task_list.css' %}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="{% url 'task_list' %}" aria-label="daymark home">
+                <span class="brand-mark" aria-hidden="true">✓</span>
+                <span>daymark</span>
+            </a>
+            <span class="today">{% now "l, F j" %}</span>
+        </header>
+
+        <section class="intro">
+            <p class="eyebrow">TASK DETAILS</p>
+            <h1>Make a change<span>.</span></h1>
+            <p class="intro-copy">Update the details and keep moving forward.</p>
+        </section>
+
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="edit-card" aria-labelledby="edit-task-heading">
+            <div class="composer-heading">
+                <span class="plus-icon" aria-hidden="true">✎</span>
+                <div>
+                    <h2 id="edit-task-heading">Update task</h2>
+                    <p>Changes will be saved to “{{ task.title }}”.</p>
+                </div>
+            </div>
+            <form method="post" class="edit-form">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="field-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="edit-actions">
+                    <a class="cancel-link" href="{% url 'task_list' %}">Cancel</a>
+                    <button class="add-button" type="submit">Update task <span aria-hidden="true">↗</span></button>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

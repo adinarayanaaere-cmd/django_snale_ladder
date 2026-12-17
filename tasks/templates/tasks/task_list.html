@@ -1,0 +1,151 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6fa">
+    <title>My tasks</title>
+    <link rel="stylesheet" href="{% static 'tasks/task_list.css' %}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="{% url 'task_list' %}" aria-label="Taskflow home">
+                <span class="brand-mark" aria-hidden="true">✓</span>
+                <span>daymark</span>
+            </a>
+            <div class="topbar-actions">
+                <a class="game-link" href="{% url 'snake_and_ladder' %}">Play Snake &amp; Ladder</a>
+                <span class="today">{% now "l, F j" %}</span>
+            </div>
+        </header>
+
+        <section class="intro">
+            <p class="eyebrow">YOUR PERSONAL SPACE</p>
+            <h1>Make today <span>count.</span></h1>
+            <p class="intro-copy">A little progress adds up. What would you like to get done?</p>
+        </section>
+
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <p class="message message-{{ message.tags }}">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="task-composer" aria-labelledby="add-task-heading">
+            <div class="composer-heading">
+                <span class="plus-icon" aria-hidden="true">+</span>
+                <div>
+                    <h2 id="add-task-heading">Add a task</h2>
+                    <p>Get it out of your head and onto your list.</p>
+                </div>
+            </div>
+            <form method="post" class="task-form">
+                {% csrf_token %}
+                <label class="sr-only" for="task-title">Task title</label>
+                <input id="task-title" name="title" type="text" maxlength="200"
+                       placeholder="e.g. Plan the week ahead" required>
+                <label class="sr-only" for="task-description">Details (optional)</label>
+                <input id="task-description" name="description" type="text"
+                       placeholder="Add a note (optional)">
+                <div class="form-footer">
+                    <label class="date-field" for="task-due-date">
+                        <span aria-hidden="true">◷</span>
+                        <span class="sr-only">Due date (optional)</span>
+                        <input id="task-due-date" name="due_date" type="date">
+                    </label>
+                    <button class="add-button" type="submit">Add task <span aria-hidden="true">↗</span></button>
+                </div>
+            </form>
+        </section>
+
+        <section class="tasks-section" aria-labelledby="tasks-heading">
+            <div class="section-heading">
+                <div>
+                    <h2 id="tasks-heading">{% if query %}Search results{% else %}Your list{% endif %} <span class="task-count">{{ total_tasks }}</span></h2>
+                    <p>{{ completed_tasks }} of {{ total_tasks }} completed</p>
+                </div>
+                {% if total_tasks %}
+                    <div class="progress-track" role="progressbar"
+                         aria-label="Tasks completed"
+                         aria-valuenow="{{ completed_tasks }}"
+                         aria-valuemin="0"
+                         aria-valuemax="{{ total_tasks }}">
+                        <span style="width: {% widthratio completed_tasks total_tasks 100 %}%"></span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <form class="search-form" method="get" role="search">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <label class="sr-only" for="task-search">Search tasks</label>
+                <input id="task-search" class="search-input" type="search" name="q"
+                       value="{{ query }}" placeholder="Search tasks or notes...">
+                {% if query %}
+                    <a class="clear-search" href="{% url 'task_list' %}">Clear</a>
+                {% endif %}
+                <button class="search-button" type="submit">Search</button>
+            </form>
+
+            {% if tasks %}
+                <ul class="task-list">
+                    {% for task in tasks %}
+                        <li class="task-card{% if task.completed %} is-complete{% endif %}">
+                            <form method="post" action="{% url 'task_action' task.pk %}" class="task-toggle-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="toggle">
+                                <button class="check-button" type="submit"
+                                        role="checkbox"
+                                        aria-checked="{% if task.completed %}true{% else %}false{% endif %}"
+                                        aria-label="{% if task.completed %}Mark {{ task.title }} as active{% else %}Mark {{ task.title }} as complete{% endif %}">
+                                    <span class="check-indicator" aria-hidden="true">{% if task.completed %}✓{% endif %}</span>
+                                    <span class="check-label">{% if task.completed %}Completed{% else %}Mark as Complete{% endif %}</span>
+                                </button>
+                            </form>
+                            <div class="task-content">
+                                <h3>{{ task.title }}</h3>
+                                {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+                                {% if task.due_date %}
+                                    <span class="due-date{% if not task.completed and task.due_date < today %} overdue{% endif %}">
+                                        Due {{ task.due_date|date:"M j, Y" }}
+                                    </span>
+                                {% endif %}
+                                {% if task.completed %}
+                                    <p class="completion-time">
+                                        {% if task.completed_at %}
+                                            <time datetime="{{ task.completed_at|date:'c' }}">Completed at {{ task.completed_at|date:"M j, Y, g:i A" }}</time>
+                                        {% else %}Completion time not recorded{% endif %}
+                                    </p>
+                                {% endif %}
+                            </div>
+                            <div class="task-actions">
+                                <a class="edit-link" href="{% url 'task_edit' task.pk %}">Update</a>
+                                <form method="post" action="{% url 'task_action' task.pk %}" class="delete-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete">
+                                    <button class="delete-button" type="submit" aria-label="Delete {{ task.title }}">Delete</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state">
+                    <span class="empty-illustration" aria-hidden="true">✦</span>
+                    {% if query %}
+                        <h3>No tasks found</h3>
+                        <p>Try a different search, or clear it to see your full list.</p>
+                    {% else %}
+                        <h3>Your list is a blank canvas</h3>
+                        <p>Add your first task above and start building momentum.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </section>
+        <footer class="page-footer">One thing at a time. You’ve got this.</footer>
+    </main>
+</body>
+</html>

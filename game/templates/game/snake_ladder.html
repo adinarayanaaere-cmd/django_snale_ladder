@@ -1,0 +1,85 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Snake & Ladder</title>
+    <link rel="stylesheet" href="{% static 'game/snake_ladder.css' %}">
+</head>
+<body>
+    <main class="game-shell">
+        <header class="game-header">
+            <div>
+                <p class="eyebrow">CLASSIC BOARD GAME</p>
+                <h1>Snake <span>&amp;</span> Ladder</h1>
+            </div>
+            <a class="tasks-link" href="{% url 'task_list' %}">Task list <span aria-hidden="true">↗</span></a>
+        </header>
+
+        <section class="game-layout">
+            <aside class="player-panel player-one" id="player1Panel" aria-label="Player 1 status">
+                <span class="player-index">PLAYER ONE</span>
+                <span class="avatar-window">
+                    <img class="player-avatar-image" src="{% static 'game/santa-player.png' %}" alt="">
+                </span>
+                <strong>Player 1</strong>
+                <small>Square <span id="player1Square">1</span></small>
+            </aside>
+
+            <div class="game-center">
+                <section class="board-wrap" aria-label="Snake and ladder board">
+                    <div id="board" class="board"
+                         data-snake-src="{% static 'game/snake-art.png' %}"
+                         data-ladder-src="{% static 'game/santa-ladder.png' %}"
+                         data-player-src="{% static 'game/santa-player.png' %}"></div>
+                    <div class="board-legend" aria-label="Board key">
+                        <span><i class="legend-snake" aria-hidden="true"></i> Snake: slide down</span>
+                        <span><i class="legend-ladder" aria-hidden="true"></i> Ladder: climb up</span>
+                        <span><i class="legend-red" aria-hidden="true"></i> Player 1</span>
+                        <span><i class="legend-blue" aria-hidden="true"></i> Player 2</span>
+                    </div>
+                </section>
+
+                <section class="game-controls" aria-label="Game controls">
+                    <div class="turn-card">
+                        <span id="turnToken" class="turn-avatar" aria-hidden="true">
+                            <img src="{% static 'game/santa-player.png' %}" alt="">
+                        </span>
+                        <div class="turn-copy">
+                            <p>NOW PLAYING</p>
+                            <strong id="turnName">Player 1</strong>
+                        </div>
+                    </div>
+                    <div class="dice-area">
+                        <div id="dice" class="dice" aria-label="Dice showing 1">1</div>
+                        <button id="rollButton" class="roll-button" type="button">
+                            Roll dice
+                            <span aria-hidden="true">🎲</span>
+                        </button>
+                    </div>
+                    <div class="status" id="status" aria-live="polite">
+                        Player 1, roll the dice!
+                    </div>
+                </section>
+                <div id="winnerOverlay" class="winner-overlay" hidden>
+                    <p>We have a winner!</p>
+                    <h2 id="winnerName">Player 1 wins!</h2>
+                    <button id="playAgainButton" type="button">Play again</button>
+                </div>
+            </div>
+
+            <aside class="player-panel player-two" id="player2Panel" aria-label="Player 2 status">
+                <span class="player-index">PLAYER TWO</span>
+                <span class="avatar-window">
+                    <img class="player-avatar-image" src="{% static 'game/santa-player.png' %}" alt="">
+                </span>
+                <strong>Player 2</strong>
+                <small>Square <span id="player2Square">1</span></small>
+            </aside>
+        </section>
+    </main>
+
+    <script src="{% static 'game/snake_ladder.js' %}"></script>
+</body>
+</html>
